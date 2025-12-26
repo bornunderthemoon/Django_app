@@ -1,0 +1,12 @@
+<h1>{% if owner.orders.exists %}Пользователь {{ owner.get_full_name }} выполнил следующие заказы{% else %}У пользователя {{ owner.get_full_name }} ещё нет заказов{% endif %}</h1>
+
+{% load cache %}
+{% cache 600 user_orders owner.id %}
+<ul>
+    {% for order in orders %}
+        <li>Заказ #{{ order.id }} - {{ order.created_at }}</li>
+    {% empty %}
+        <li>Нет заказов.</li>
+    {% endfor %}
+</ul>
+{% endcache %}
