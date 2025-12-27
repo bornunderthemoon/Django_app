@@ -14,11 +14,14 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from django_filters.rest_framework import DjangoFilterBackend
+from django.core.cache import cache
+from django.contrib.auth.models import User
 
 from .common import save_csv_products
 from .forms import ProductForm
-from .models import Product, Order
+from .models import Product, Order, ProductImage
 from .serializers import ProductSerializer, OrderSerializer
+
 
 class ProductViewSet(ModelViewSet):
     queryset = Product.objects.all()
@@ -67,6 +70,7 @@ class ProductViewSet(ModelViewSet):
         serializer = self.get_serializer(products, many=True)
         return Response(serializer.data)
 
+
 class ShopIndexView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
         products = [
@@ -80,20 +84,24 @@ class ShopIndexView(View):
         }
         return render(request, 'shopapp/shop-index.html', context=context)
 
+
 class ProductDetailsView(DetailView):
     template_name = "shopapp/products-details.html"
     queryset = Product.objects.prefetch_related("images")
     context_object_name = "product"
+
 
 class ProductsListView(ListView):
     template_name = "shopapp/products-list.html"
     context_object_name = "products"
     queryset = Product.objects.filter(archived=False)
 
+
 class ProductCreateView(CreateView):
     model = Product
     fields = "name", "price", "description", "discount", "preview"
     success_url = reverse_lazy("shopapp:products_list")
+
 
 class ProductUpdateView(UpdateView):
     model = Product
@@ -109,6 +117,7 @@ class ProductUpdateView(UpdateView):
             ProductImage.objects.create(product=self.object, image=image)
         return response
 
+
 class ProductDeleteView(DeleteView):
     model = Product
     success_url = reverse_lazy("shopapp:products_list")
@@ -118,6 +127,7 @@ class ProductDeleteView(DeleteView):
         self.object.archived = True
         self.object.save()
         return HttpResponseRedirect(success_url)
+
 
 class UserOrdersListView(LoginRequiredMixin, ListView):
     template_name = "shopapp/user_orders_list.html"
@@ -133,8 +143,9 @@ class UserOrdersListView(LoginRequiredMixin, ListView):
         context['owner'] = self.owner
         return context
 
+
 class UserOrdersExportView(LoginRequiredMixin, View):
-    
+
     def get(self, request, user_id):
         user = get_object_or_404(User, pk=user_id)
         cache_key = f'user_orders_export_{user.id}'
@@ -146,9 +157,10 @@ class UserOrdersExportView(LoginRequiredMixin, View):
         orders = user.orders.order_by('id')
         serializer = OrderSerializer(orders, many=True)
         orders_data = serializer.data
-        
+
         cache.set(cache_key, orders_data, timeout=300)  # Кеш на 5 минут
         return JsonResponse(orders_data, safe=False)
+
 
 class ProductsDataExportView(View):
     def get(self, request: HttpRequest) -> JsonResponse:
@@ -163,3 +175,12 @@ class ProductsDataExportView(View):
             for product in products
         ]
         return JsonResponse({"products": products_data})
+
+
+# Новый класс OrdersListView
+class OrdersListView(ListView):
+    template_name = "shopapp/orders_list.html"  # Убедитесь, что этот шаблон существует
+    context_object_name = "orders"
+
+    def get_queryset(self):
+        return Order.objects.all()  # Возвращаем все заказы
