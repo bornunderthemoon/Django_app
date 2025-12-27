@@ -175,12 +175,3 @@ class ProductsDataExportView(View):
             for product in products
         ]
         return JsonResponse({"products": products_data})
-
-
-# Новый класс OrdersListView
-class OrdersListView(ListView):
-    template_name = "shopapp/orders_list.html"  # Убедитесь, что этот шаблон существует
-    context_object_name = "orders"
-
-    def get_queryset(self):
-        return Order.objects.all()  # Возвращаем все заказы
