@@ -10,8 +10,8 @@ from .views import (
     ProductDeleteView,
     ProductsDataExportView,
     ProductViewSet,
-    UserOrdersListView,  # Список заказов пользователя
-    UserOrdersExportView,  # Экспорт заказов пользователя
+    UserOrdersListView,
+    UserOrdersExportView,
 )
 
 app_name = "shopapp"
@@ -28,6 +28,6 @@ urlpatterns = [
     path("products/<int:pk>/", ProductDetailsView.as_view(), name="product_details"),
     path("products/<int:pk>/update/", ProductUpdateView.as_view(), name="product_update"),
     path("products/<int:pk>/archive/", ProductDeleteView.as_view(), name="product_delete"),
-    path("users/<int:user_id>/orders/", UserOrdersListView.as_view(), name="user_orders"),  # Заменено на UserOrdersListView
-    path("users/<int:user_id>/orders/export/", UserOrdersExportView.as_view(), name="user_orders_export"),  # Заменено на UserOrdersExportView
+    path("users/<int:user_id>/orders/", UserOrdersListView.as_view(), name="user_orders"),
+    path("users/<int:user_id>/orders/export/", UserOrdersExportView.as_view(), name="user_orders_export"),
 ]

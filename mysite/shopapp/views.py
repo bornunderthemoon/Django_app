@@ -6,7 +6,7 @@ from django.shortcuts import render, get_object_or_404, reverse
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -26,24 +26,10 @@ from .serializers import ProductSerializer, OrderSerializer
 class ProductViewSet(ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    filter_backends = [
-        SearchFilter,
-        DjangoFilterBackend,
-        OrderingFilter,
-    ]
+    filter_backends = [SearchFilter, DjangoFilterBackend, OrderingFilter]
     search_fields = ["name", "description"]
-    filterset_fields = [
-        "name",
-        "description",
-        "price",
-        "discount",
-        "archived",
-    ]
-    ordering_fields = [
-        "name",
-        "price",
-        "discount",
-    ]
+    filterset_fields = ["name", "description", "price", "discount", "archived"]
+    ordering_fields = ["name", "price", "discount"]
 
     @action(methods=["get"], detail=False)
     def download_csv(self, request: Request):
@@ -136,7 +122,7 @@ class UserOrdersListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         user_id = self.kwargs['user_id']
         self.owner = get_object_or_404(User, pk=user_id)
-        return self.owner.orders.all()  # Убедитесь, что у User есть связь с заказами
+        return self.owner.orders.all()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -145,7 +131,6 @@ class UserOrdersListView(LoginRequiredMixin, ListView):
 
 
 class UserOrdersExportView(LoginRequiredMixin, View):
-
     def get(self, request, user_id):
         user = get_object_or_404(User, pk=user_id)
         cache_key = f'user_orders_export_{user.id}'
@@ -158,7 +143,7 @@ class UserOrdersExportView(LoginRequiredMixin, View):
         serializer = OrderSerializer(orders, many=True)
         orders_data = serializer.data
 
-        cache.set(cache_key, orders_data, timeout=300)  # Кеш на 5 минут
+        cache.set(cache_key, orders_data, timeout=300)
         return JsonResponse(orders_data, safe=False)
 
 
@@ -175,3 +160,4 @@ class ProductsDataExportView(View):
             for product in products
         ]
         return JsonResponse({"products": products_data})
+

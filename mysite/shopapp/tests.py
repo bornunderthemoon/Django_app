@@ -25,7 +25,6 @@ class ProductCreateViewTestCase(TestCase):
         response = self.client.post(
             reverse('shopapp:product_create'),
             {
-
                 "name": self.product_name,
                 "price": "123.45",
                 "description": "product description",
@@ -39,48 +38,29 @@ class ProductCreateViewTestCase(TestCase):
 
 
 class ProductDetailsTestCase(TestCase):
-
     @classmethod
     def setUpClass(cls):
-        # будет выполнено перед всеми тестами в классе
         cls.product = Product.objects.create(name="Best Product")
 
     @classmethod
     def tearDownClass(cls):
-        # будет выполнено после всех тестов в классе
         cls.product.delete()
-
-    # def setUp(self):
-    #     # будет выполнено перед каждым тестом
-    #     self.product = Product.objects.create(name="Best Product")
-    #
-    # def tearDown(self):
-    #     # будет выполнено после каждого теста
-    #     self.product.delete()
 
     def test_get_product(self):
         response = self.client.get(
-            reverse(
-                'shopapp:product_details',
-                kwargs={"pk": self.product.pk},
-            ),
+            reverse('shopapp:product_details', kwargs={"pk": self.product.pk}),
         )
         self.assertEqual(response.status_code, 200)
 
     def test_get_product_and_check_links(self):
         response = self.client.get(
-            reverse(
-                'shopapp:product_details',
-                kwargs={"pk": self.product.pk},
-            ),
+            reverse('shopapp:product_details', kwargs={"pk": self.product.pk}),
         )
         self.assertContains(response, self.product.name)
 
 
 class ProductsListTestCase(TestCase):
-    fixtures = [
-        'products-fixture.json',
-    ]
+    fixtures = ['products-fixture.json']
 
     def test_products(self):
         response = self.client.get(reverse('shopapp:products_list'))
@@ -116,9 +96,7 @@ class OrdersListViewTestCase(TestCase):
 
 
 class ProductsExportViewTestCase(TestCase):
-    fixtures = [
-        'products-fixture.json',
-    ]
+    fixtures = ['products-fixture.json']
 
     def test_get_products_view(self):
         response = self.client.get(reverse('shopapp:products-export'))
@@ -134,7 +112,4 @@ class ProductsExportViewTestCase(TestCase):
             for product in products
         ]
         products_data = response.json()
-        self.assertEqual(
-            products_data["products"],
-            expected_data,
-        )
+        self.assertEqual(products_data["products"], expected_data)

@@ -5,10 +5,7 @@ from django.db.models import Manager
 
 
 def product_preview_directory_path(instance: "Product", filename: str) -> str:
-    return "products/product_{pk}/preview/{filename}".format(
-        pk=instance.pk,
-        filename=filename,
-    )
+    return f"products/product_{instance.pk}/preview/{filename}"
 
 
 class Product(models.Model):
@@ -31,10 +28,7 @@ class Product(models.Model):
 
 
 def product_images_directory_path(instance: "ProductImage", filename: str) -> str:
-    return "products/product_{pk}/images/{filename}".format(
-        pk=instance.product.pk,
-        filename=filename,
-    )
+    return f"products/product_{instance.product.pk}/images/{filename}"
 
 
 class ProductImage(models.Model):
