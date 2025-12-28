@@ -1,12 +1,10 @@
 services:
   app:
     build:
+      context: .
       dockerfile: ./Dockerfile
-    command:
-      - gunicorn
-      - mysite.wsgi:application
-      - --bind
-      - "0.0.0.0:8000"
+    command: >
+      gunicorn mysite.wsgi:application --bind 0.0.0.0:8000
     ports:
       - "8000:8000"
     restart: always
@@ -14,6 +12,7 @@ services:
       - .env
     environment:
       DJANGO_LOGLEVEL: WARNING
+      DJANGO_DEBUG: "1"
     logging:
       driver: "json-file"
       options:
@@ -21,3 +20,5 @@ services:
         max-size: "200k"
     volumes:
       - ./mysite/database:/app/database
+      - ./mysite/uploads:/app/uploads
+      - ./mysite/static:/app/static
