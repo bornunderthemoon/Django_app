@@ -2,7 +2,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: ./Dockerfile
+      dockerfile: Dockerfile
     command: >
       gunicorn mysite.wsgi:application --bind 0.0.0.0:8000
     ports:
